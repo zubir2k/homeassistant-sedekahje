@@ -42,6 +42,19 @@ Copy `custom_components/sedekahje` into your Home Assistant `config/custom_compo
 2. Search for **Sedekah Je**.
 3. Optionally filter by **State** or **Category**, and enable the **Friday Sedekah Jumaat** persistent notification time.
 
+## Dashboard Card
+
+Add the **Sedekah Je** card from the Lovelace card picker (or via YAML):
+
+![Sedekah Je Dashboard Card](assets/card-preview.png)
+
+```yaml
+type: custom:sedekahje-card
+entity: sensor.sedekah_je_nearest_institution
+show_map: true
+limit: 5
+```
+
 ## Example Automation
 
 Trigger a Sedekah Jumaat reminder 30 minutes before Zohor on Fridays (or anytime via `sedekahje.send_jumaat_reminder`):
