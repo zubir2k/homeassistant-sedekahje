@@ -1,5 +1,5 @@
 /* Sedekah Je Lovelace Card */
-const CARD_VERSION = "0.1.1";
+const CARD_VERSION = "0.1.2";
 const BASE_URL = "/sedekahje";
 
 function esc(str) {
@@ -47,6 +47,7 @@ class SedekahJeCard extends HTMLElement {
     this._lastCoordsKey = null;
     this._map = null;
     this._markersLayer = null;
+    this._markerByIdx = new Map();
     this._resizeObserver = null;
   }
 
@@ -311,6 +312,29 @@ class SedekahJeCard extends HTMLElement {
       }).addTo(this._map);
       this._markersLayer = L.layerGroup().addTo(this._map);
 
+      const LocateControl = L.Control.extend({
+        options: { position: "topleft" },
+        onAdd: () => {
+          const container = L.DomUtil.create("div", "leaflet-bar leaflet-control");
+          const link = L.DomUtil.create("a", "leaflet-control-locate", container);
+          link.href = "#";
+          link.title = "Center on current location";
+          link.setAttribute("role", "button");
+          link.setAttribute("aria-label", "Center on current location");
+          link.style.display = "flex";
+          link.style.alignItems = "center";
+          link.style.justifyContent = "center";
+          link.innerHTML = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><line x1="12" y1="2" x2="12" y2="6"/><line x1="12" y1="18" x2="12" y2="22"/><line x1="2" y1="12" x2="6" y2="12"/><line x1="18" y1="12" x2="22" y2="12"/></svg>`;
+          L.DomEvent.disableClickPropagation(container);
+          L.DomEvent.on(link, "click", (ev) => {
+            L.DomEvent.preventDefault(ev);
+            this._recenterMap();
+          });
+          return container;
+        },
+      });
+      new LocateControl().addTo(this._map);
+
       this._resizeObserver = new ResizeObserver(() => {
         if (this._map) this._map.invalidateSize({ pan: false });
       });
@@ -319,6 +343,7 @@ class SedekahJeCard extends HTMLElement {
     }
 
     this._markersLayer.clearLayers();
+    this._markerByIdx.clear();
     this._map.setView([coords.lat, coords.lon], 14);
 
     // User/Home marker + 2km dashed ring
@@ -364,7 +389,26 @@ class SedekahJeCard extends HTMLElement {
         const btn = popupDiv.querySelector(`#pop-qr-${idx}`);
         if (btn) btn.onclick = () => this._openQrModal(inst, idx === 0 ? "nearest" : "list");
       });
+      this._markerByIdx.set(idx, marker);
     });
+  }
+
+  _recenterMap() {
+    if (!this._map) return;
+    const coords = this._getActiveCoords();
+    if (!coords) return;
+    this._map.closePopup();
+    this._map.setView([coords.lat, coords.lon], 14, { animate: true });
+  }
+
+  _focusInstitution(idx) {
+    const inst = this._items[idx];
+    if (!inst || !this._map || inst.latitude == null || inst.longitude == null) return;
+    this._map.setView([inst.latitude, inst.longitude], 16, { animate: true });
+    const marker = this._markerByIdx.get(idx);
+    if (marker) {
+      setTimeout(() => marker.openPopup(), 200);
+    }
   }
 
   _render() {
@@ -383,7 +427,7 @@ class SedekahJeCard extends HTMLElement {
         const dist = formatDist(inst.distance_km);
         const pays = (inst.supported_payment || []).map((p) => p.toUpperCase()).join(", ");
         return `
-          <div class="row ${isFirst ? "nearest" : ""}">
+          <div class="row ${isFirst ? "nearest" : ""}" data-row-idx="${idx}">
             <div class="row-left">
               ${isFirst && dist ? `<div class="row-top"><span class="dist-badge">✦ Terdekat · ${esc(dist)}</span></div>` : ""}
               <div class="row-title">${esc(inst.name)}</div>
@@ -484,6 +528,7 @@ class SedekahJeCard extends HTMLElement {
           padding: 9px 11px; border-radius: 10px;
           background: var(--secondary-background-color, rgba(148,163,184,0.12));
           border: 1px solid transparent;
+          cursor: pointer;
         }
         .row.nearest {
           border-color: rgba(13,148,136,0.45);
@@ -602,6 +647,13 @@ class SedekahJeCard extends HTMLElement {
       btn.addEventListener("click", () => {
         this._activeEntity = btn.getAttribute("data-loc");
         this._maybeRefreshNearby(true);
+      });
+    });
+    this.shadowRoot.querySelectorAll("[data-row-idx]").forEach((row) => {
+      row.addEventListener("click", (ev) => {
+        if (ev.target.closest(".row-btns")) return;
+        const idx = Number(row.getAttribute("data-row-idx"));
+        this._focusInstitution(idx);
       });
     });
     this.shadowRoot.querySelectorAll("[data-qr-idx]").forEach((btn) => {
