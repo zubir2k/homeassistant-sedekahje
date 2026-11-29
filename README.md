@@ -1,4 +1,4 @@
-![Sedekah Je](custom_components/sedekahje/brand/logo@2x.png)
+![Sedekah Je](custom_components/sedekahje/brand/logo.png)
 
 [![GitHub Repo stars](https://img.shields.io/github/stars/zubir2k/homeassistant-sedekahje?style=social)](https://github.com/zubir2k/homeassistant-sedekahje/stargazers)
 [![hacs_badge](https://img.shields.io/badge/HACS-Integration-41BDF5.svg)](https://github.com/hacs/integration)
