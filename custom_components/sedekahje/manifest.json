@@ -1,0 +1,28 @@
+{
+  "domain": "sedekahje",
+  "name": "Sedekah Je",
+  "after_dependencies": [
+    "frontend",
+    "lovelace",
+    "person",
+    "zone"
+  ],
+  "codeowners": [
+    "@zubir2k"
+  ],
+  "config_flow": true,
+  "dependencies": [
+    "http",
+    "persistent_notification"
+  ],
+  "documentation": "https://github.com/zubir2k/homeassistant-sedekahje",
+  "integration_type": "service",
+  "iot_class": "cloud_polling",
+  "issue_tracker": "https://github.com/zubir2k/homeassistant-sedekahje/issues",
+  "quality_scale": "bronze",
+  "requirements": [
+    "python-sedekahje==0.1.0"
+  ],
+  "single_config_entry": true,
+  "version": "0.1.0"
+}

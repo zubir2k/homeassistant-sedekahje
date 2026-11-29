@@ -1,0 +1,67 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Sedekah Je",
+        "description": "Configure your Sedekah.je random QR directory and optional Friday Sedekah Jumaat persistent notification.",
+        "data": {
+          "entity_id": "Tracked location (person or zone)",
+          "state": "State filter",
+          "category": "Category filter",
+          "jumaat_reminder": "Send Sedekah Jumaat persistent notification on Fridays",
+          "jumaat_time": "Friday reminder time"
+        }
+      }
+    },
+    "error": {
+      "cannot_connect": "Failed to connect to Sedekah.je API. Please try again."
+    },
+    "abort": {
+      "already_configured": "Sedekah Je is already configured."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Sedekah Je Options",
+        "data": {
+          "entity_id": "Tracked location (person or zone)",
+          "state": "State filter",
+          "category": "Category filter",
+          "jumaat_reminder": "Send Sedekah Jumaat persistent notification on Fridays",
+          "jumaat_time": "Friday reminder time",
+          "scan_interval": "Refresh interval (hours)"
+        }
+      }
+    }
+  },
+  "entity": {
+    "button": {
+      "next_random": {
+        "name": "Next random institution"
+      },
+      "send_jumaat_reminder": {
+        "name": "Send Jumaat reminder"
+      }
+    },
+    "image": {
+      "nearest_qr_code": {
+        "name": "Nearest QR code"
+      },
+      "qr_code": {
+        "name": "QR code"
+      }
+    },
+    "sensor": {
+      "featured_institution": {
+        "name": "Featured institution"
+      },
+      "nearest_institution": {
+        "name": "Nearest institution"
+      },
+      "total_institutions": {
+        "name": "Total institutions"
+      }
+    }
+  }
+}

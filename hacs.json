@@ -1,0 +1,7 @@
+{
+  "name": "Sedekah Je",
+  "render_readme": true,
+  "homeassistant": "2024.11.0",
+  "zip_release": true,
+  "filename": "sedekahje.zip"
+}

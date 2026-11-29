@@ -1,0 +1,51 @@
+next_random:
+  name: Next random institution
+  description: Pick a new random Sedekah.je institution and update the QR code.
+  fields:
+    state:
+      name: State
+      description: Optional Malaysian state filter (e.g. Selangor).
+      example: Selangor
+      selector:
+        text:
+    category:
+      name: Category
+      description: Optional category filter (masjid, surau, tahfiz, kebajikan, lain-lain).
+      example: masjid
+      selector:
+        select:
+          options:
+            - masjid
+            - surau
+            - tahfiz
+            - kebajikan
+            - lain-lain
+
+send_jumaat_reminder:
+  name: Send Sedekah Jumaat reminder
+  description: Send a persistent notification with a random Sedekah.je QR code.
+  fields:
+    state:
+      name: State
+      description: Optional Malaysian state filter.
+      example: Selangor
+      selector:
+        text:
+    category:
+      name: Category
+      description: Optional category filter.
+      example: masjid
+      selector:
+        select:
+          options:
+            - masjid
+            - surau
+            - tahfiz
+            - kebajikan
+            - lain-lain
+    refresh:
+      name: Refresh QR first
+      description: Fetch a fresh random institution before sending the notification.
+      default: true
+      selector:
+        boolean:
