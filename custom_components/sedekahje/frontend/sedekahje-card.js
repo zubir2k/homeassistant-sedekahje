@@ -290,6 +290,14 @@ class SedekahJeCard extends HTMLElement {
     if (!coords) return;
 
     const L = await loadLeaflet();
+    if (this._map && this._map.getContainer() !== mapEl) {
+      if (this._resizeObserver) {
+        this._resizeObserver.disconnect();
+        this._resizeObserver = null;
+      }
+      this._map.remove();
+      this._map = null;
+    }
     if (!this._map) {
       this._map = L.map(mapEl, {
         center: [coords.lat, coords.lon],
