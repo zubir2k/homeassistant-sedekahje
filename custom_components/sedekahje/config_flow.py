@@ -18,9 +18,6 @@ from homeassistant.helpers.selector import (
     BooleanSelector,
     EntitySelector,
     EntitySelectorConfig,
-    NumberSelector,
-    NumberSelectorConfig,
-    NumberSelectorMode,
     SelectOptionDict,
     SelectSelector,
     SelectSelectorConfig,
@@ -33,12 +30,10 @@ from .const import (
     CONF_ENTITY_ID,
     CONF_JUMAAT_REMINDER,
     CONF_JUMAAT_TIME,
-    CONF_SCAN_INTERVAL,
     CONF_STATE,
     DEFAULT_ENTITY_ID,
     DEFAULT_JUMAAT_REMINDER,
     DEFAULT_JUMAAT_TIME,
-    DEFAULT_SCAN_INTERVAL_HOURS,
     DOMAIN,
 )
 
@@ -61,7 +56,7 @@ def _category_selector() -> SelectSelector:
     )
 
 
-def _build_schema(defaults: dict[str, Any], include_interval: bool = False) -> vol.Schema:
+def _build_schema(defaults: dict[str, Any]) -> vol.Schema:
     fields: dict[Any, Any] = {
         vol.Optional(
             CONF_ENTITY_ID, default=defaults.get(CONF_ENTITY_ID, DEFAULT_ENTITY_ID)
@@ -81,19 +76,6 @@ def _build_schema(defaults: dict[str, Any], include_interval: bool = False) -> v
             default=defaults.get(CONF_JUMAAT_TIME, DEFAULT_JUMAAT_TIME),
         ): TimeSelector(),
     }
-    if include_interval:
-        fields[
-            vol.Optional(
-                CONF_SCAN_INTERVAL,
-                default=defaults.get(
-                    CONF_SCAN_INTERVAL, DEFAULT_SCAN_INTERVAL_HOURS
-                ),
-            )
-        ] = NumberSelector(
-            NumberSelectorConfig(
-                min=1, max=168, step=1, mode=NumberSelectorMode.BOX
-            )
-        )
     return vol.Schema(fields)
 
 
@@ -151,5 +133,5 @@ class SedekahJeOptionsFlow(OptionsFlow):
         current = {**self.config_entry.data, **self.config_entry.options}
         return self.async_show_form(
             step_id="init",
-            data_schema=_build_schema(current, include_interval=True),
+            data_schema=_build_schema(current),
         )

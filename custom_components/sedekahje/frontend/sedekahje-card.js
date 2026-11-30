@@ -11,6 +11,16 @@ function esc(str) {
     .replace(/'/g, "&#39;");
 }
 
+function safeUrl(u) {
+  if (!u) return "";
+  try {
+    const p = new URL(u, window.location.href);
+    return (p.protocol === "http:" || p.protocol === "https:") ? p.href : "";
+  } catch {
+    return "";
+  }
+}
+
 function formatDist(km) {
   if (km == null || Number.isNaN(Number(km))) return "";
   const val = Number(km);
@@ -438,7 +448,7 @@ class SedekahJeCard extends HTMLElement {
             </div>
             <div class="row-btns">
               <button class="rbtn ${isFirst ? "primary" : ""}" data-qr-idx="${idx}">QR</button>
-              <a class="rbtn icon" href="${esc(inst.url || "https://sedekah.je")}" target="_blank" rel="noopener noreferrer" title="Info">i</a>
+              <a class="rbtn icon" href="${esc(safeUrl(inst.url) || "https://sedekah.je")}" target="_blank" rel="noopener noreferrer" title="Info">i</a>
             </div>
           </div>
         `;
@@ -472,7 +482,7 @@ class SedekahJeCard extends HTMLElement {
             </div>
             <div class="sheet-actions">
               <button class="sbtn primary" id="sj-save-qr" ${this._qrBlobUrl ? "" : "disabled"}>⬇ Save QR</button>
-              <a class="sbtn" href="${esc(this._modalInst.url || "https://sedekah.je")}" target="_blank" rel="noopener noreferrer">Info</a>
+              <a class="sbtn" href="${esc(safeUrl(this._modalInst.url) || "https://sedekah.je")}" target="_blank" rel="noopener noreferrer">Info</a>
             </div>
           </div>
         </div>

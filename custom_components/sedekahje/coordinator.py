@@ -18,10 +18,9 @@ from homeassistant.util import dt as dt_util
 from .const import (
     CONF_CATEGORY,
     CONF_ENTITY_ID,
-    CONF_SCAN_INTERVAL,
     CONF_STATE,
     DEFAULT_ENTITY_ID,
-    DEFAULT_SCAN_INTERVAL_HOURS,
+    DEFAULT_UPDATE_INTERVAL,
     DOMAIN,
     JUMAAT_NOTIFICATION_ID,
 )
@@ -49,18 +48,12 @@ class SedekahJeDataUpdateCoordinator(DataUpdateCoordinator[SedekahJeData]):
 
     def __init__(self, hass: HomeAssistant, entry: ConfigEntry) -> None:
         self.config_entry = entry
-        hours = int(
-            entry.options.get(
-                CONF_SCAN_INTERVAL,
-                entry.data.get(CONF_SCAN_INTERVAL, DEFAULT_SCAN_INTERVAL_HOURS),
-            )
-        )
         super().__init__(
             hass,
             _LOGGER,
             config_entry=entry,
             name=DOMAIN,
-            update_interval=timedelta(hours=max(1, hours)),
+            update_interval=DEFAULT_UPDATE_INTERVAL,
         )
         self.client = SedekahJeClient(async_get_clientsession(hass))
 

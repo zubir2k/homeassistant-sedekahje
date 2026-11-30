@@ -29,8 +29,7 @@
           "state": "State filter",
           "category": "Category filter",
           "jumaat_reminder": "Send Sedekah Jumaat persistent notification on Fridays",
-          "jumaat_time": "Friday reminder time",
-          "scan_interval": "Refresh interval (hours)"
+          "jumaat_time": "Friday reminder time"
         }
       }
     }
