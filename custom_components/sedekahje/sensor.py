@@ -11,6 +11,8 @@ from . import SedekahJeConfigEntry
 from .coordinator import SedekahJeDataUpdateCoordinator
 from .entity import SedekahJeEntity
 
+PARALLEL_UPDATES = 1
+
 
 async def async_setup_entry(
     hass: HomeAssistant,
