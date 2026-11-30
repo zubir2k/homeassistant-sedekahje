@@ -1,6 +1,6 @@
 /* Sedekah Je Lovelace Card */
 const CARD_VERSION = "0.1.2";
-const BASE_URL = "/sedekahje";
+const BASE_URL = new URL(".", import.meta.url).href.replace(/\/$/, "");
 
 function esc(str) {
   return String(str ?? "")
