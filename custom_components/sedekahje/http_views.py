@@ -92,8 +92,9 @@ class SedekahJeQrView(HomeAssistantView):
         framed = request.query.get("framed", "0") == "1"
         if framed:
             payments = [p for p in request.query.get("payment", "").split(",") if p]
+            inst_name = request.query.get("name", "")
             png_bytes = await hass.async_add_executor_job(
-                frame_qr_png, raw_png, payments
+                frame_qr_png, raw_png, payments, inst_name
             )
         else:
             png_bytes = raw_png

@@ -1,5 +1,5 @@
 /* Sedekah Je Lovelace Card */
-const CARD_VERSION = "0.1.7";
+const CARD_VERSION = "0.1.8";
 const BASE_URL = new URL(".", import.meta.url).href.replace(/\/$/, "");
 
 function esc(str) {
@@ -277,20 +277,44 @@ class SedekahJeCard extends HTMLElement {
     }
   }
 
-  _saveQr() {
-    if (!this._qrBlobUrl || !this._modalInst) return;
+  async _saveQr() {
+    if (!this._modalInst) return;
     const slug =
       this._modalInst.slug ||
       this._modalInst.name
         .toLowerCase()
         .replace(/[^a-z0-9]+/g, "-")
         .replace(/(^-|-$)/g, "");
+
+    let downloadUrl = this._qrBlobUrl;
+    let tempUrl = null;
+    if (this._modalInst.qr_content && this._hass) {
+      try {
+        const qs = new URLSearchParams({
+          content: this._modalInst.qr_content,
+          framed: "1",
+          payment: (this._modalInst.supported_payment || []).join(","),
+          name: this._modalInst.name || "",
+        });
+        const resp = await this._hass.fetchWithAuth(`/api/sedekahje/qr?${qs}`);
+        if (resp.ok) {
+          tempUrl = URL.createObjectURL(await resp.blob());
+          downloadUrl = tempUrl;
+        }
+      } catch (_err) {
+        // Fallback to existing blob URL
+      }
+    }
+    if (!downloadUrl) return;
     const a = document.createElement("a");
-    a.href = this._qrBlobUrl;
+    a.href = downloadUrl;
     a.download = `sedekahje-${slug}.png`;
     document.body.appendChild(a);
     a.click();
     a.remove();
+    if (tempUrl) {
+      setTimeout(() => URL.revokeObjectURL(tempUrl), 1000);
+    }
   }
 
   async _syncMap() {

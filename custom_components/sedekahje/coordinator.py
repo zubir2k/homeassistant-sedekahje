@@ -129,7 +129,10 @@ class SedekahJeDataUpdateCoordinator(DataUpdateCoordinator[SedekahJeData]):
         raw_qr_png = await self.client.get_qr_png(institution)
         qr_png = (
             await self.hass.async_add_executor_job(
-                frame_qr_png, raw_qr_png, institution.supported_payment
+                frame_qr_png,
+                raw_qr_png,
+                institution.supported_payment,
+                institution.name,
             )
             if raw_qr_png
             else None
@@ -147,7 +150,10 @@ class SedekahJeDataUpdateCoordinator(DataUpdateCoordinator[SedekahJeData]):
                 raw_nearest_png = await self.client.get_qr_png(nearest[0])
                 if raw_nearest_png:
                     nearest_qr_png = await self.hass.async_add_executor_job(
-                        frame_qr_png, raw_nearest_png, nearest[0].supported_payment
+                        frame_qr_png,
+                        raw_nearest_png,
+                        nearest[0].supported_payment,
+                        nearest[0].name,
                     )
 
         return SedekahJeData(
