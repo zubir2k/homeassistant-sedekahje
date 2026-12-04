@@ -24,6 +24,7 @@ from .const import (
     DOMAIN,
     JUMAAT_NOTIFICATION_ID,
 )
+from .qr_frame import frame_qr_png
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -110,7 +111,29 @@ class SedekahJeDataUpdateCoordinator(DataUpdateCoordinator[SedekahJeData]):
         institution = await self.client.get_random(
             state=eff_state, category=eff_category
         )
-        qr_png = await self.client.get_qr_png(institution)
+        if not institution.slug:
+            try:
+                page = await self.client.get_institutions(
+                    search=institution.name,
+                    state=institution.state,
+                    category=institution.category,
+                    limit=5,
+                )
+                for candidate in page.institutions:
+                    if candidate.id == institution.id and candidate.slug:
+                        institution.slug = candidate.slug
+                        break
+            except SedekahJeError:
+                pass
+
+        raw_qr_png = await self.client.get_qr_png(institution)
+        qr_png = (
+            await self.hass.async_add_executor_job(
+                frame_qr_png, raw_qr_png, institution.supported_payment
+            )
+            if raw_qr_png
+            else None
+        )
         total_count, category_counts = await self.client.get_category_counts()
 
         nearest: list[Institution] = []
@@ -121,7 +144,11 @@ class SedekahJeDataUpdateCoordinator(DataUpdateCoordinator[SedekahJeData]):
                 lat, lon, limit=5, state=eff_state, category=eff_category
             )
             if nearest:
-                nearest_qr_png = await self.client.get_qr_png(nearest[0])
+                raw_nearest_png = await self.client.get_qr_png(nearest[0])
+                if raw_nearest_png:
+                    nearest_qr_png = await self.hass.async_add_executor_job(
+                        frame_qr_png, raw_nearest_png, nearest[0].supported_payment
+                    )
 
         return SedekahJeData(
             institution=institution,

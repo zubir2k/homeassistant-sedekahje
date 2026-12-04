@@ -12,6 +12,7 @@ from homeassistant.core import HomeAssistant
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
 
 from .const import DOMAIN
+from .qr_frame import frame_qr_png
 
 _VIEWS_REGISTERED_KEY = f"{DOMAIN}_views_registered"
 
@@ -79,13 +80,23 @@ class SedekahJeQrView(HomeAssistantView):
     requires_auth = True
 
     async def get(self, request: web.Request) -> web.Response:
+        hass: HomeAssistant = request.app["hass"]
         content = request.query.get("content", "")
         if not content:
             return self.json_message("Missing qr content", status_code=400)
         try:
-            png_bytes = generate_qr_png(content, scale=8, border=2)
+            raw_png = generate_qr_png(content, scale=8, border=2)
         except ValueError as err:
             return self.json_message(str(err), status_code=400)
+
+        framed = request.query.get("framed", "0") == "1"
+        if framed:
+            payments = [p for p in request.query.get("payment", "").split(",") if p]
+            png_bytes = await hass.async_add_executor_job(
+                frame_qr_png, raw_png, payments
+            )
+        else:
+            png_bytes = raw_png
 
         return web.Response(
             body=png_bytes,
