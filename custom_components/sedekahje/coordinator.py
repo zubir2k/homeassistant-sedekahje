@@ -155,13 +155,10 @@ class SedekahJeDataUpdateCoordinator(DataUpdateCoordinator[SedekahJeData]):
         return bundle.institution
 
     def _resolve_qr_image_url(self, inst: Institution) -> str | None:
-        """Resolve the HA image_proxy URL for our QR image entity, or qr_image."""
-        ent_reg = er.async_get(self.hass)
-        for entry in er.async_entries_for_config_entry(
-            ent_reg, self.config_entry.entry_id
-        ):
-            if entry.domain == "image":
-                return f"/api/image_proxy/{entry.entity_id}"
+        """Resolve a persistent-notification-safe URL for the featured QR PNG."""
+        if self.data and self.data.qr_png:
+            ts = int(self.data.last_updated.timestamp())
+            return f"/api/sedekahje/jumaat_qr.png?v={ts}"
         return inst.qr_image
 
     async def async_send_jumaat_notification(

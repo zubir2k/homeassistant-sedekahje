@@ -94,6 +94,27 @@ class SedekahJeQrView(HomeAssistantView):
         )
 
 
+class SedekahJeJumaatQrView(HomeAssistantView):
+    """Serve the current featured/Jumaat QR PNG for persistent notifications."""
+
+    url = "/api/sedekahje/jumaat_qr.png"
+    name = "api:sedekahje:jumaat_qr"
+    requires_auth = False
+
+    async def get(self, request: web.Request) -> web.Response:
+        hass: HomeAssistant = request.app["hass"]
+        for entry in hass.config_entries.async_loaded_entries(DOMAIN):
+            coordinator = getattr(entry, "runtime_data", None)
+            data = getattr(coordinator, "data", None)
+            if data and data.qr_png:
+                return web.Response(
+                    body=data.qr_png,
+                    content_type="image/png",
+                    headers={"Cache-Control": "no-cache, max-age=0"},
+                )
+        return self.json_message("QR image not available", status_code=404)
+
+
 def async_register_views(hass: HomeAssistant) -> None:
     """Register Sedekah Je HTTP views once."""
     if hass.data.get(_VIEWS_REGISTERED_KEY):
@@ -104,4 +125,5 @@ def async_register_views(hass: HomeAssistant) -> None:
     hass.http.register_view(SedekahJeNearbyView)
     hass.http.register_view(SedekahJeRandomView)
     hass.http.register_view(SedekahJeQrView)
+    hass.http.register_view(SedekahJeJumaatQrView)
     hass.data[_VIEWS_REGISTERED_KEY] = True
