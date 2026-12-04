@@ -4,7 +4,7 @@ from __future__ import annotations
 from datetime import timedelta
 
 DOMAIN = "sedekahje"
-VERSION = "0.1.11"
+VERSION = "0.1.12"
 
 CONF_ENTITY_ID = "entity_id"
 CONF_STATE = "state"

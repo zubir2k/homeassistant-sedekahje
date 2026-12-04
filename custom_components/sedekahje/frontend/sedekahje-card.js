@@ -1,5 +1,5 @@
 /* Sedekah Je Lovelace Card */
-const CARD_VERSION = "0.1.11";
+const CARD_VERSION = "0.1.12";
 const BASE_URL = new URL(".", import.meta.url).href.replace(/\/$/, "");
 
 function esc(str) {
@@ -479,6 +479,18 @@ class SedekahJeCard extends HTMLElement {
       })
       .join("");
 
+    const modalPayments = (this._modalInst?.supported_payment || []).map((p) => p.toLowerCase());
+    const modalBrand =
+      modalPayments.includes("duitnow") || !modalPayments.length
+        ? { cls: "duitnow", label: "DuitNow QR" }
+        : modalPayments.includes("tng")
+          ? { cls: "tng", label: "Touch 'n Go eWallet" }
+          : modalPayments.includes("boost")
+            ? { cls: "boost", label: "Boost" }
+            : modalPayments.includes("toyyibpay")
+              ? { cls: "toyyibpay", label: "ToyyibPay" }
+              : { cls: "other", label: modalPayments[0].toUpperCase() };
+
     const modalHtml = this._modalInst
       ? `
         <div class="qr-overlay">
@@ -491,8 +503,8 @@ class SedekahJeCard extends HTMLElement {
             </div>
             <div class="sheet-title">${esc(this._modalInst.name)}</div>
             <div class="sheet-sub">${esc(this._modalInst.category)} · ${esc(this._modalInst.city)}, ${esc(this._modalInst.state)}</div>
-            <div class="qr-frame">
-              <div class="duitnow-badge">DuitNow QR</div>
+            <div class="qr-frame ${modalBrand.cls}">
+              <div class="duitnow-badge">${esc(modalBrand.label)}</div>
               ${
                 this._qrBlobUrl
                   ? `<img class="qr-img" src="${esc(this._qrBlobUrl)}" alt="Sedekah QR" />`
@@ -613,6 +625,10 @@ class SedekahJeCard extends HTMLElement {
           display: flex; flex-direction: column; align-items: center;
           box-shadow: 0 6px 16px rgba(237,44,103,0.28); margin-bottom: 10px;
         }
+        .qr-frame.tng { background: #015abf; box-shadow: 0 6px 16px rgba(1,90,191,0.28); }
+        .qr-frame.boost { background: #ee2e24; box-shadow: 0 6px 16px rgba(238,46,36,0.28); }
+        .qr-frame.toyyibpay { background: #00847f; box-shadow: 0 6px 16px rgba(0,132,127,0.28); }
+        .qr-frame.other { background: #334155; box-shadow: 0 6px 16px rgba(51,65,85,0.28); }
         .duitnow-badge {
           color: #fff; font-size: 10px; font-weight: 800; letter-spacing: 0.05em;
           margin-bottom: 5px; text-transform: uppercase;

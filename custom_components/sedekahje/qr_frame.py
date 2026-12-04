@@ -15,15 +15,19 @@ WHITE = (255, 255, 255, 255)
 LOGO_PATH = Path(__file__).parent / "frontend" / "duitnow-qr-logo.png"
 
 
-def _pick_frame_color(supported_payment: list[str]) -> tuple[int, int, int, int]:
+def _pick_frame_style(
+    supported_payment: list[str],
+) -> tuple[bool, tuple[int, int, int, int], str]:
     lower = [p.lower() for p in supported_payment]
     if "duitnow" in lower or not lower:
-        return DUITNOW_PINK
+        return True, DUITNOW_PINK, "DuitNow QR"
     if "tng" in lower:
-        return TNG_BLUE
+        return False, TNG_BLUE, "Touch 'n Go eWallet"
     if "boost" in lower:
-        return BOOST_ORANGE
-    return DUITNOW_PINK
+        return False, BOOST_ORANGE, "Boost"
+    if "toyyibpay" in lower:
+        return False, (0, 132, 127, 255), "ToyyibPay"
+    return False, DARK_TEXT, lower[0].upper()
 
 
 def _load_font(size: int, bold: bool = False):
@@ -127,58 +131,71 @@ def frame_qr_png(
     except Exception:  # noqa: BLE001
         return qr_png
 
-    brand_color = _pick_frame_color(supported_payment or [])
+    is_duitnow, brand_color, brand_label = _pick_frame_style(supported_payment or [])
 
     width = 360
     border_side = 16
-    border_top = 16
-    bottom_banner_h = 54
+    border_top = 16 if is_duitnow else 46
+    bottom_banner_h = 54 if is_duitnow else 16
 
     # Wrap institution name (up to 2 lines)
     name_lines = textwrap.wrap(institution_name.strip().upper(), width=30)[:2] if institution_name else []
     name_block_h = (len(name_lines) * 18 + 14) if name_lines else 10
 
-    header_block_h = 84
+    header_block_h = 84 if is_duitnow else 12
     qr_size = 216
-    qr_top_gap = 8
+    qr_top_gap = 8 if is_duitnow else 4
 
-    inner_w = width - border_side * 2
     inner_h = header_block_h + qr_top_gap + qr_size + name_block_h + 12
     height = border_top + inner_h + bottom_banner_h
 
     canvas = Image.new("RGBA", (width, height), (0, 0, 0, 0))
     draw = ImageDraw.Draw(canvas)
 
-    # Outer DuitNow pink card: rounded on 3 corners, sharp 90° on bottom-left (PayNet signature)
     outer_r = 22
     draw.rounded_rectangle([0, 0, width - 1, height - 1], radius=outer_r, fill=brand_color)
-    draw.rectangle([0, height - outer_r - 1, outer_r, height - 1], fill=brand_color)
+    if is_duitnow:
+        # PayNet DuitNow signature: sharp 90° on bottom-left
+        draw.rectangle([0, height - outer_r - 1, outer_r, height - 1], fill=brand_color)
 
-    # Inner white box: rounded on 3 corners, sharp 90° on bottom-left (PayNet DuitNow signature)
     ix0, iy0 = border_side, border_top
     ix1, iy1 = width - border_side - 1, border_top + inner_h - 1
     inner_r = 18
     draw.rounded_rectangle([ix0, iy0, ix1, iy1], radius=inner_r, fill=WHITE)
-    draw.rectangle([ix0, iy1 - inner_r, ix0 + inner_r, iy1], fill=WHITE)
+    if is_duitnow:
+        draw.rectangle([ix0, iy1 - inner_r, ix0 + inner_r, iy1], fill=WHITE)
 
-    # DuitNow logo lockup at top center of white card
-    if LOGO_PATH.exists():
-        from PIL import Image as PilImage
+    if is_duitnow:
+        # DuitNow logo lockup at top center of white card
+        if LOGO_PATH.exists():
+            from PIL import Image as PilImage
 
-        logo = PilImage.open(LOGO_PATH).convert("RGBA")
-        target_h = 68
-        target_w = max(1, int(logo.width * (target_h / logo.height)))
-        logo_resized = logo.resize((target_w, target_h), PilImage.Resampling.LANCZOS)
-        canvas.paste(logo_resized, ((width - target_w) // 2, iy0 + 12), logo_resized)
+            logo = PilImage.open(LOGO_PATH).convert("RGBA")
+            target_h = 68
+            target_w = max(1, int(logo.width * (target_h / logo.height)))
+            logo_resized = logo.resize((target_w, target_h), PilImage.Resampling.LANCZOS)
+            canvas.paste(logo_resized, ((width - target_w) // 2, iy0 + 12), logo_resized)
+        else:
+            _draw_duitnow_header(draw, width // 2, iy0 + 14, brand_color)
     else:
-        _draw_duitnow_header(draw, width // 2, iy0 + 14, brand_color)
+        # Non-DuitNow e-wallet label in the top colored header
+        f_top = _load_font(17, bold=True)
+        tb = f_top.getbbox(brand_label)
+        tw = tb[2] - tb[0]
+        th = tb[3] - tb[1]
+        draw.text(
+            ((width - tw) // 2 - tb[0], (border_top - th) // 2 - tb[1]),
+            brand_label,
+            font=f_top,
+            fill=WHITE,
+        )
 
-    # Tinted QR centered
+    # QR centered (DuitNow Pink for DuitNow, standard Black for other e-wallets)
     qr_resized = qr_img.resize((qr_size, qr_size), Image.Resampling.NEAREST)
-    qr_tinted = _tint_qr(qr_resized, brand_color)
+    qr_final = _tint_qr(qr_resized, brand_color) if is_duitnow else qr_resized
     qr_x = (width - qr_size) // 2
     qr_y = iy0 + header_block_h + qr_top_gap
-    canvas.paste(qr_tinted, (qr_x, qr_y), qr_tinted)
+    canvas.paste(qr_final, (qr_x, qr_y), qr_final)
 
     # Institution name below QR
     if name_lines:
@@ -190,19 +207,20 @@ def frame_qr_png(
             draw.text(((width - nw) // 2 - nb[0], ny - nb[1]), line, font=f_name, fill=MUTED_TEXT)
             ny += 18
 
-    # Bottom "Malaysia National QR" banner (PayNet DuitNow branding guideline)
-    nat_text = "Malaysia National QR"
-    font_size = 22
-    f_nat = _load_font(font_size, bold=True)
-    while font_size > 14 and (f_nat.getbbox(nat_text)[2] - f_nat.getbbox(nat_text)[0]) > (width - border_side * 2):
-        font_size -= 1
+    if is_duitnow:
+        # Bottom "Malaysia National QR" banner (PayNet DuitNow branding guideline)
+        nat_text = "Malaysia National QR"
+        font_size = 22
         f_nat = _load_font(font_size, bold=True)
-    nat_b = f_nat.getbbox(nat_text)
-    nat_w = nat_b[2] - nat_b[0]
-    nat_h = nat_b[3] - nat_b[1]
-    nat_x = (width - nat_w) // 2 - nat_b[0]
-    nat_y = border_top + inner_h + (bottom_banner_h - nat_h) // 2 - nat_b[1]
-    draw.text((nat_x, nat_y), nat_text, font=f_nat, fill=WHITE)
+        while font_size > 14 and (f_nat.getbbox(nat_text)[2] - f_nat.getbbox(nat_text)[0]) > (width - border_side * 2):
+            font_size -= 1
+            f_nat = _load_font(font_size, bold=True)
+        nat_b = f_nat.getbbox(nat_text)
+        nat_w = nat_b[2] - nat_b[0]
+        nat_h = nat_b[3] - nat_b[1]
+        nat_x = (width - nat_w) // 2 - nat_b[0]
+        nat_y = border_top + inner_h + (bottom_banner_h - nat_h) // 2 - nat_b[1]
+        draw.text((nat_x, nat_y), nat_text, font=f_nat, fill=WHITE)
 
     out = io.BytesIO()
     canvas.save(out, format="PNG")
