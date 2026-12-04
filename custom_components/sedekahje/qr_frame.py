@@ -121,7 +121,7 @@ def frame_qr_png(
     width = 360
     border_side = 16
     border_top = 16
-    bottom_banner_h = 46
+    bottom_banner_h = 54
 
     # Wrap institution name (up to 2 lines)
     name_lines = textwrap.wrap(institution_name.strip().upper(), width=30)[:2] if institution_name else []
@@ -175,9 +175,13 @@ def frame_qr_png(
             draw.text(((width - nw) // 2 - nb[0], ny - nb[1]), line, font=f_name, fill=MUTED_TEXT)
             ny += 18
 
-    # Bottom "MALAYSIA NATIONAL QR" banner
-    f_nat = _load_font(15, bold=True)
+    # Bottom "MALAYSIA NATIONAL QR" banner (bold, wide like official PayNet standee)
     nat_text = "MALAYSIA NATIONAL QR"
+    font_size = 22
+    f_nat = _load_font(font_size, bold=True)
+    while font_size > 14 and (f_nat.getbbox(nat_text)[2] - f_nat.getbbox(nat_text)[0]) > (width - border_side * 2):
+        font_size -= 1
+        f_nat = _load_font(font_size, bold=True)
     nat_b = f_nat.getbbox(nat_text)
     nat_w = nat_b[2] - nat_b[0]
     nat_h = nat_b[3] - nat_b[1]
