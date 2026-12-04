@@ -149,13 +149,17 @@ def frame_qr_png(
     canvas = Image.new("RGBA", (width, height), (0, 0, 0, 0))
     draw = ImageDraw.Draw(canvas)
 
-    # Outer DuitNow pink rounded card
-    draw.rounded_rectangle([0, 0, width - 1, height - 1], radius=22, fill=brand_color)
+    # Outer DuitNow pink card: rounded on 3 corners, sharp 90° on bottom-left (PayNet signature)
+    outer_r = 22
+    draw.rounded_rectangle([0, 0, width - 1, height - 1], radius=outer_r, fill=brand_color)
+    draw.rectangle([0, height - outer_r - 1, outer_r, height - 1], fill=brand_color)
 
-    # Inner white rounded card
+    # Inner white box: rounded on 3 corners, sharp 90° on bottom-left (PayNet DuitNow signature)
     ix0, iy0 = border_side, border_top
     ix1, iy1 = width - border_side - 1, border_top + inner_h - 1
-    draw.rounded_rectangle([ix0, iy0, ix1, iy1], radius=16, fill=WHITE)
+    inner_r = 18
+    draw.rounded_rectangle([ix0, iy0, ix1, iy1], radius=inner_r, fill=WHITE)
+    draw.rectangle([ix0, iy1 - inner_r, ix0 + inner_r, iy1], fill=WHITE)
 
     # DuitNow logo lockup at top center of white card
     if LOGO_PATH.exists():
@@ -186,8 +190,8 @@ def frame_qr_png(
             draw.text(((width - nw) // 2 - nb[0], ny - nb[1]), line, font=f_name, fill=MUTED_TEXT)
             ny += 18
 
-    # Bottom "MALAYSIA NATIONAL QR" banner (bold, wide like official PayNet standee)
-    nat_text = "MALAYSIA NATIONAL QR"
+    # Bottom "Malaysia National QR" banner (PayNet DuitNow branding guideline)
+    nat_text = "Malaysia National QR"
     font_size = 22
     f_nat = _load_font(font_size, bold=True)
     while font_size > 14 and (f_nat.getbbox(nat_text)[2] - f_nat.getbbox(nat_text)[0]) > (width - border_side * 2):
