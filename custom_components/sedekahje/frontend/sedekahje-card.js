@@ -1,5 +1,5 @@
 /* Sedekah Je Lovelace Card */
-const CARD_VERSION = "0.1.13";
+const CARD_VERSION = "0.1.14";
 const BASE_URL = new URL(".", import.meta.url).href.replace(/\/$/, "");
 
 function esc(str) {
@@ -237,7 +237,12 @@ class SedekahJeCard extends HTMLElement {
 
     if (inst.qr_content && this._hass) {
       try {
-        const qs = new URLSearchParams({ content: inst.qr_content });
+        const qs = new URLSearchParams({
+          content: inst.qr_content,
+          framed: "1",
+          payment: (inst.supported_payment || []).join(","),
+          name: inst.name || "",
+        });
         const resp = await this._hass.fetchWithAuth(`/api/sedekahje/qr?${qs}`);
         if (resp.ok) {
           const blob = await resp.blob();
@@ -479,18 +484,6 @@ class SedekahJeCard extends HTMLElement {
       })
       .join("");
 
-    const modalPayments = (this._modalInst?.supported_payment || []).map((p) => p.toLowerCase());
-    const modalBrand =
-      modalPayments.includes("duitnow") || !modalPayments.length
-        ? { cls: "duitnow", label: "DuitNow QR" }
-        : modalPayments.includes("tng")
-          ? { cls: "tng", label: "Touch 'n Go eWallet" }
-          : modalPayments.includes("boost")
-            ? { cls: "boost", label: "Boost" }
-            : modalPayments.includes("toyyibpay")
-              ? { cls: "toyyibpay", label: "ToyyibPay" }
-              : { cls: "other", label: modalPayments[0].toUpperCase() };
-
     const modalHtml = this._modalInst
       ? `
         <div class="qr-overlay">
@@ -503,14 +496,11 @@ class SedekahJeCard extends HTMLElement {
             </div>
             <div class="sheet-title">${esc(this._modalInst.name)}</div>
             <div class="sheet-sub">${esc(this._modalInst.category)} · ${esc(this._modalInst.city)}, ${esc(this._modalInst.state)}</div>
-            <div class="qr-frame ${modalBrand.cls}">
-              <div class="duitnow-badge">${esc(modalBrand.label)}</div>
-              ${
-                this._qrBlobUrl
-                  ? `<img class="qr-img" src="${esc(this._qrBlobUrl)}" alt="Sedekah QR" />`
-                  : `<div class="qr-loading">Loading QR...</div>`
-              }
-            </div>
+            ${
+              this._qrBlobUrl
+                ? `<img class="qr-framed-img" src="${esc(this._qrBlobUrl)}" alt="Sedekah QR" />`
+                : `<div class="qr-loading">Loading QR...</div>`
+            }
             <div class="pay-row">
               ${(this._modalInst.supported_payment || ["duitnow"])
                 .map((p) => `<span class="pay-tag">${esc(p.toUpperCase())}</span>`)
@@ -620,23 +610,16 @@ class SedekahJeCard extends HTMLElement {
         }
         .sheet-title { font-size: 15px; font-weight: 700; margin-bottom: 2px; }
         .sheet-sub { font-size: 12px; color: var(--secondary-text-color); margin-bottom: 12px; }
-        .qr-frame {
-          background: #ed2c67; padding: 7px 7px 9px; border-radius: 14px;
-          display: flex; flex-direction: column; align-items: center;
-          box-shadow: 0 6px 16px rgba(237,44,103,0.28); margin-bottom: 10px;
+        .qr-framed-img {
+          width: 240px; max-width: 100%; height: auto;
+          margin-bottom: 12px;
+          filter: drop-shadow(0 8px 18px rgba(0,0,0,0.16));
         }
-        .qr-frame.tng { background: #015abf; box-shadow: 0 6px 16px rgba(1,90,191,0.28); }
-        .qr-frame.boost { background: #ee2e24; box-shadow: 0 6px 16px rgba(238,46,36,0.28); }
-        .qr-frame.toyyibpay { background: #27084f; box-shadow: 0 6px 16px rgba(39,8,79,0.28); }
-        .qr-frame.other { background: #334155; box-shadow: 0 6px 16px rgba(51,65,85,0.28); }
-        .duitnow-badge {
-          color: #fff; font-size: 10px; font-weight: 800; letter-spacing: 0.05em;
-          margin-bottom: 5px; text-transform: uppercase;
-        }
-        .qr-img { width: 170px; height: 170px; background: #fff; border-radius: 8px; padding: 5px; }
         .qr-loading {
-          width: 170px; height: 170px; background: #fff; color: #0f172a; border-radius: 8px;
+          width: 220px; height: 240px; background: var(--secondary-background-color, #f1f5f9);
+          color: var(--secondary-text-color, #475569); border-radius: 14px;
           display: flex; align-items: center; justify-content: center; font-size: 12px;
+          margin-bottom: 12px;
         }
         .pay-row { display: flex; gap: 6px; margin-bottom: 12px; }
         .pay-tag {
