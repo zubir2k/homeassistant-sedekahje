@@ -12,6 +12,7 @@ from homeassistant.core import HomeAssistant
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
 
 from .const import DOMAIN
+from .coordinator import async_resolve_institution_slug
 from .qr_frame import frame_qr_png
 
 _VIEWS_REGISTERED_KEY = f"{DOMAIN}_views_registered"
@@ -66,6 +67,7 @@ class SedekahJeRandomView(HomeAssistantView):
         client = SedekahJeClient(async_get_clientsession(hass))
         try:
             inst = await client.get_random(state=state, category=category)
+            await async_resolve_institution_slug(client, inst)
         except SedekahJeError as err:
             return self.json_message(str(err), status_code=502)
 

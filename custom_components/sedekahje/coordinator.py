@@ -29,6 +29,28 @@ from .qr_frame import frame_qr_png
 _LOGGER = logging.getLogger(__name__)
 
 
+async def async_resolve_institution_slug(
+    client: SedekahJeClient, institution: Institution
+) -> Institution:
+    """Resolve missing slug on /api/random results via /api/institutions."""
+    if institution.slug:
+        return institution
+    try:
+        page = await client.get_institutions(
+            search=institution.name,
+            state=institution.state,
+            category=institution.category,
+            limit=5,
+        )
+        for candidate in page.institutions:
+            if candidate.id == institution.id and candidate.slug:
+                institution.slug = candidate.slug
+                break
+    except SedekahJeError:
+        pass
+    return institution
+
+
 @dataclass(slots=True)
 class SedekahJeData:
     """Snapshot of Sedekah Je data held by the coordinator."""
@@ -111,20 +133,7 @@ class SedekahJeDataUpdateCoordinator(DataUpdateCoordinator[SedekahJeData]):
         institution = await self.client.get_random(
             state=eff_state, category=eff_category
         )
-        if not institution.slug:
-            try:
-                page = await self.client.get_institutions(
-                    search=institution.name,
-                    state=institution.state,
-                    category=institution.category,
-                    limit=5,
-                )
-                for candidate in page.institutions:
-                    if candidate.id == institution.id and candidate.slug:
-                        institution.slug = candidate.slug
-                        break
-            except SedekahJeError:
-                pass
+        await async_resolve_institution_slug(self.client, institution)
 
         raw_qr_png = await self.client.get_qr_png(institution)
         qr_png = (
