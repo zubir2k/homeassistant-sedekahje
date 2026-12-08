@@ -1,0 +1,66 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Sedekah Je",
+        "description": "Konfigurasikan direktori QR rawak Sedekah.je anda dan pemberitahuan berterusan Sedekah Jumaat pada hari Jumaat (pilihan).",
+        "data": {
+          "entity_id": "Lokasi dijejak (orang atau zon)",
+          "state": "Penapis negeri",
+          "category": "Penapis kategori",
+          "jumaat_reminder": "Hantar pemberitahuan berterusan Sedekah Jumaat pada hari Jumaat",
+          "jumaat_time": "Masa peringatan Jumaat"
+        }
+      }
+    },
+    "error": {
+      "cannot_connect": "Gagal menyambung ke API Sedekah.je. Sila cuba lagi."
+    },
+    "abort": {
+      "already_configured": "Sedekah Je telah pun dikonfigurasi."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Pilihan Sedekah Je",
+        "data": {
+          "entity_id": "Lokasi dijejak (orang atau zon)",
+          "state": "Penapis negeri",
+          "category": "Penapis kategori",
+          "jumaat_reminder": "Hantar pemberitahuan berterusan Sedekah Jumaat pada hari Jumaat",
+          "jumaat_time": "Masa peringatan Jumaat"
+        }
+      }
+    }
+  },
+  "entity": {
+    "button": {
+      "next_random": {
+        "name": "Institusi rawak seterusnya"
+      },
+      "send_jumaat_reminder": {
+        "name": "Hantar peringatan Jumaat"
+      }
+    },
+    "image": {
+      "nearest_qr_code": {
+        "name": "Kod QR terdekat"
+      },
+      "qr_code": {
+        "name": "Kod QR"
+      }
+    },
+    "sensor": {
+      "featured_institution": {
+        "name": "Institusi pilihan"
+      },
+      "nearest_institution": {
+        "name": "Institusi terdekat"
+      },
+      "total_institutions": {
+        "name": "Jumlah institusi"
+      }
+    }
+  }
+}

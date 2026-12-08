@@ -34,6 +34,7 @@ class SedekahJeFeaturedSensor(SedekahJeEntity, SensorEntity):
     """Sensor representing the currently featured random institution."""
 
     _attr_translation_key = "featured_institution"
+    _unrecorded_attributes = frozenset({"qr_image", "qr_content", "url", "supported_payment"})
 
     def __init__(self, coordinator: SedekahJeDataUpdateCoordinator) -> None:
         super().__init__(coordinator, "featured_institution")
@@ -89,6 +90,7 @@ class SedekahJeNearestSensor(SedekahJeEntity, SensorEntity):
     """Sensor reporting the nearest Sedekah.je institution to Home."""
 
     _attr_translation_key = "nearest_institution"
+    _unrecorded_attributes = frozenset({"top_5", "url", "supported_payment"})
 
     def __init__(self, coordinator: SedekahJeDataUpdateCoordinator) -> None:
         super().__init__(coordinator, "nearest_institution")
