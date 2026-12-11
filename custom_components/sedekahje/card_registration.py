@@ -52,7 +52,9 @@ def _our_resources(resources: Any) -> list[dict[str, Any]]:
     ]
 
 
-def _file_digest(path: Path) -> str:
+def _file_digest(path: Path) -> str | None:
+    if not path.exists():
+        return None
     return hashlib.sha256(path.read_bytes()).hexdigest()[:8]
 
 
@@ -65,7 +67,8 @@ async def async_register_card(hass: HomeAssistant) -> None:
 
     frontend_dir = Path(__file__).parent / "frontend"
     card_path = frontend_dir / CARD_FILENAME
-    if not card_path.exists():
+    digest = await hass.async_add_executor_job(_file_digest, card_path)
+    if digest is None:
         return
 
     try:
@@ -78,7 +81,7 @@ async def async_register_card(hass: HomeAssistant) -> None:
         _LOGGER.debug("Could not register static path %s", CARD_URL_BASE, exc_info=True)
         return
 
-    versioned_url = f"{CARD_URL}?v={_file_digest(card_path)}"
+    versioned_url = f"{CARD_URL}?v={digest}"
     mode, resources = _lovelace_resources(hass)
 
     if mode == "storage" and resources is not None and await _async_ensure_loaded(resources):

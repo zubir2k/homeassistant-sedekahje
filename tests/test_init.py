@@ -73,3 +73,26 @@ async def test_setup_entities_and_jumaat_notification(
     assert notif_state is None or notif_state.state is not None
 
     assert await hass.config_entries.async_unload(entry.entry_id)
+
+
+async def test_card_registration_uses_executor() -> None:
+    """Test async_register_card offloads file existence and digest to executor."""
+    from unittest.mock import AsyncMock, patch
+
+    from custom_components.sedekahje.card_registration import (
+        _file_digest,
+        async_register_card,
+    )
+
+    fake_hass = MagicMock()
+    fake_hass.data = {}
+    fake_hass.http.async_register_static_paths = AsyncMock()
+    fake_hass.async_add_executor_job = AsyncMock(return_value="abcd1234")
+
+    with patch("homeassistant.components.frontend.add_extra_js_url"):
+        await async_register_card(fake_hass)
+
+    fake_hass.async_add_executor_job.assert_awaited_once()
+    args = fake_hass.async_add_executor_job.call_args[0]
+    assert args[0] is _file_digest
+    assert fake_hass.data["sedekahje_card_registered"] is True
