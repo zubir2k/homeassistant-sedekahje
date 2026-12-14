@@ -22,6 +22,10 @@
   "integration_type": "service",
   "iot_class": "cloud_polling",
   "issue_tracker": "https://github.com/zubir2k/homeassistant-sedekahje/issues",
+  "loggers": [
+    "sedekahje",
+    "custom_components.sedekahje"
+  ],
   "quality_scale": "silver",
   "requirements": [
     "python-sedekahje==0.1.3"

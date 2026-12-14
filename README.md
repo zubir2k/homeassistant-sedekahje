@@ -1,4 +1,4 @@
-![Sedekah Je](custom_components/sedekahje/brand/logo.png)
+![Sedekah Je](custom_components/sedekahje/brand/logo@2x.png)
 
 [![GitHub Repo stars](https://img.shields.io/github/stars/zubir2k/homeassistant-sedekahje?style=social)](https://github.com/zubir2k/homeassistant-sedekahje/stargazers)
 [![hacs_badge](https://img.shields.io/badge/HACS-Default-41BDF5.svg)](https://github.com/hacs/default)
@@ -61,14 +61,14 @@ Trigger a Sedekah Jumaat reminder 30 minutes before Zohor on Fridays (or anytime
 
 ```yaml
 alias: Sedekah Jumaat Reminder
-trigger:
-  - platform: time
+triggers:
+  - trigger: time
     at: "12:30:00"
-condition:
+conditions:
   - condition: time
     weekday:
       - fri
-action:
+actions:
   - action: sedekahje.send_jumaat_reminder
     data:
       state: Selangor
