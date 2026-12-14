@@ -1,6 +1,7 @@
 ![Sedekah Je](custom_components/sedekahje/brand/logo.png)
 
 [![GitHub Repo stars](https://img.shields.io/github/stars/zubir2k/homeassistant-sedekahje?style=social)](https://github.com/zubir2k/homeassistant-sedekahje/stargazers)
+[![hacs_badge](https://img.shields.io/badge/HACS-Default-41BDF5.svg)](https://github.com/hacs/default)
 [![hacs_badge](https://img.shields.io/badge/HACS-Integration-41BDF5.svg)](https://github.com/hacs/integration)
 ![GitHub all releases](https://img.shields.io/badge/dynamic/json?color=41BDF5&logo=home-assistant&label=Download%20Count&suffix=%20installs&cacheSeconds=15600&url=https://analytics.home-assistant.io/custom_integrations.json&query=$.sedekahje.total)
 [![Buy](https://img.shields.io/badge/Belanja-Coffee-yellow.svg)](https://zubirco.de/buymecoffee)
@@ -26,9 +27,8 @@
 
 [![Open your Home Assistant instance and open a repository inside the Home Assistant Community Store.](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=zubir2k&repository=homeassistant-sedekahje&category=integration)
 
-1. Open **HACS** (or **Settings > Marketplace** on HA 2026.11+), click the three-dot menu, and select **Custom repositories**.
-2. Add `https://github.com/zubir2k/homeassistant-sedekahje` with category **Integration**.
-3. Install **Sedekah Je** and restart Home Assistant.
+1. Open **HACS** (or **Settings > Marketplace** on Home Assistant 2026.11+) and search for **Sedekah Je** (or click the badge above; if it doesn't appear yet, add `https://github.com/zubir2k/homeassistant-sedekahje` as a custom repository of type **Integration** as a fallback).
+2. Download **Sedekah Je** and restart Home Assistant.
 
 ### Manual Installation
 
